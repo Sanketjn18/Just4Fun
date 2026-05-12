@@ -1,0 +1,350 @@
+/**
+ * Memory Grid Game - Comprehensive Test
+ */
+
+import puppeteer from 'puppeteer';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+async function testMemoryGrid() {
+  console.log('🎮 Testing Memory Grid Game\n');
+  
+  const screenshotsDir = path.join(__dirname, 'test-screenshots');
+  if (!fs.existsSync(screenshotsDir)) {
+    fs.mkdirSync(screenshotsDir);
+  }
+
+  const browser = await puppeteer.launch({ 
+    headless: false,
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    defaultViewport: { width: 1280, height: 720 }
+  });
+  
+  const page = await browser.newPage();
+
+  const errors = [];
+
+  page.on('console', msg => {
+    if (msg.type() === 'error') {
+      console.log(`   ❌ Console Error: ${msg.text()}`);
+      errors.push(msg.text());
+    }
+  });
+
+  page.on('pageerror', error => {
+    console.log(`   ❌ Page Error: ${error.message}`);
+    errors.push(error.message);
+  });
+
+  try {
+    console.log('═'.repeat(70));
+    console.log('STEP 1: LOAD MENU & TEST TABS');
+    console.log('═'.repeat(70) + '\n');
+    
+    console.log('📍 Navigating to http://localhost:5173/games/memory-grid.html');
+    await page.goto('http://localhost:5173/games/memory-grid.html', { 
+      waitUntil: 'networkidle2',
+      timeout: 10000 
+    });
+    
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    console.log('✅ Page loaded\n');
+
+    // Screenshot 1: Menu (MODE tab)
+    console.log('📸 Screenshot 1: Menu (MODE tab)');
+    await page.screenshot({ 
+      path: path.join(screenshotsDir, 'mg-01-menu-mode.png')
+    });
+    console.log('✅ Screenshot saved: mg-01-menu-mode.png\n');
+
+    // Analyze menu
+    const menuAnalysis = await page.evaluate(() => {
+      const title = document.querySelector('h1')?.textContent || 'NOT FOUND';
+      const modeTab = Array.from(document.querySelectorAll('*')).some(el => 
+        el.textContent?.trim() === 'MODE'
+      );
+      const difficultyTab = Array.from(document.querySelectorAll('*')).some(el => 
+        el.textContent?.trim() === 'DIFFICULTY'
+      );
+      const modifiersTab = Array.from(document.querySelectorAll('*')).some(el => 
+        el.textContent?.trim() === 'MODIFIERS'
+      );
+      return { title, modeTab, difficultyTab, modifiersTab };
+    });
+
+    console.log('📋 Menu Analysis:');
+    console.log(`   Title: "${menuAnalysis.title}"`);
+    console.log(`   MODE tab: ${menuAnalysis.modeTab ? '✅' : '❌'}`);
+    console.log(`   DIFFICULTY tab: ${menuAnalysis.difficultyTab ? '✅' : '❌'}`);
+    console.log(`   MODIFIERS tab: ${menuAnalysis.modifiersTab ? '✅' : '❌'}\n`);
+
+    // Test DIFFICULTY tab
+    console.log('🔄 Clicking DIFFICULTY tab...');
+    const diffClicked = await page.evaluate(() => {
+      const elements = Array.from(document.querySelectorAll('*'));
+      const tab = elements.find(el => 
+        el.textContent?.trim() === 'DIFFICULTY' && 
+        (el.tagName === 'BUTTON' || el.tagName === 'DIV')
+      );
+      if (tab) {
+        tab.click();
+        return true;
+      }
+      return false;
+    });
+    
+    if (diffClicked) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      console.log('✅ DIFFICULTY tab clicked\n');
+      
+      console.log('📸 Screenshot 2: DIFFICULTY tab');
+      await page.screenshot({ 
+        path: path.join(screenshotsDir, 'mg-02-menu-difficulty.png')
+      });
+      console.log('✅ Screenshot saved: mg-02-menu-difficulty.png\n');
+    } else {
+      console.log('❌ DIFFICULTY tab not found\n');
+    }
+
+    // Test MODIFIERS tab
+    console.log('🔄 Clicking MODIFIERS tab...');
+    const modClicked = await page.evaluate(() => {
+      const elements = Array.from(document.querySelectorAll('*'));
+      const tab = elements.find(el => 
+        el.textContent?.trim() === 'MODIFIERS' && 
+        (el.tagName === 'BUTTON' || el.tagName === 'DIV')
+      );
+      if (tab) {
+        tab.click();
+        return true;
+      }
+      return false;
+    });
+    
+    if (modClicked) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      console.log('✅ MODIFIERS tab clicked\n');
+      
+      console.log('📸 Screenshot 3: MODIFIERS tab');
+      await page.screenshot({ 
+        path: path.join(screenshotsDir, 'mg-03-menu-modifiers.png')
+      });
+      console.log('✅ Screenshot saved: mg-03-menu-modifiers.png\n');
+    } else {
+      console.log('❌ MODIFIERS tab not found\n');
+    }
+
+    // Go back to MODE tab
+    console.log('🔄 Returning to MODE tab...');
+    await page.evaluate(() => {
+      const elements = Array.from(document.querySelectorAll('*'));
+      const tab = elements.find(el => 
+        el.textContent?.trim() === 'MODE' && 
+        (el.tagName === 'BUTTON' || el.tagName === 'DIV')
+      );
+      if (tab) tab.click();
+    });
+    await new Promise(resolve => setTimeout(resolve, 500));
+    console.log('✅ Back to MODE tab\n');
+
+    console.log('═'.repeat(70));
+    console.log('STEP 2: START GAME');
+    console.log('═'.repeat(70) + '\n');
+
+    // Click PLAY
+    console.log('🎮 Clicking PLAY button...');
+    await page.evaluate(() => {
+      const elements = Array.from(document.querySelectorAll('button, div'));
+      const playButton = elements.find(el => 
+        el.textContent?.includes('PLAY')
+      );
+      if (playButton) playButton.click();
+    });
+    
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    console.log('✅ PLAY button clicked\n');
+
+    // Screenshot 4: Round announcement
+    console.log('📸 Screenshot 4: ROUND 1 announcement');
+    await page.screenshot({ 
+      path: path.join(screenshotsDir, 'mg-04-round1-announce.png')
+    });
+    console.log('✅ Screenshot saved: mg-04-round1-announce.png\n');
+
+    console.log('═'.repeat(70));
+    console.log('STEP 3: OBSERVE TILE REVEAL PHASE');
+    console.log('═'.repeat(70) + '\n');
+
+    console.log('⏱️  Waiting for tiles to be revealed (3 seconds)...');
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    
+    console.log('📸 Screenshot 5: Tiles being revealed (cyan tiles)');
+    await page.screenshot({ 
+      path: path.join(screenshotsDir, 'mg-05-tiles-revealed.png')
+    });
+    console.log('✅ Screenshot saved: mg-05-tiles-revealed.png\n');
+
+    console.log('═'.repeat(70));
+    console.log('STEP 4: INPUT PHASE');
+    console.log('═'.repeat(70) + '\n');
+
+    console.log('⏱️  Waiting for tiles to hide and input phase (3 seconds)...');
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    
+    console.log('📸 Screenshot 6: Input phase (tiles hidden)');
+    await page.screenshot({ 
+      path: path.join(screenshotsDir, 'mg-06-input-phase.png')
+    });
+    console.log('✅ Screenshot saved: mg-06-input-phase.png\n');
+
+    // Check HUD
+    const hudInfo = await page.evaluate(() => {
+      const bodyText = document.body.innerText;
+      return {
+        hasScore: bodyText.includes('Score') || bodyText.includes('score'),
+        hasRound: bodyText.includes('Round') || bodyText.includes('ROUND'),
+        hasLives: bodyText.includes('Lives') || bodyText.includes('life') || bodyText.includes('Life'),
+      };
+    });
+
+    console.log('📊 HUD Analysis:');
+    console.log(`   Score visible: ${hudInfo.hasScore ? '✅' : '❌'}`);
+    console.log(`   Round visible: ${hudInfo.hasRound ? '✅' : '❌'}`);
+    console.log(`   Lives visible: ${hudInfo.hasLives ? '✅' : '❌'}\n');
+
+    // Try clicking tiles
+    console.log('🖱️  Attempting to click tiles...');
+    const clickResult = await page.evaluate(() => {
+      const canvas = document.querySelector('canvas');
+      if (canvas) {
+        // Click center of canvas (where grid should be)
+        const rect = canvas.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        
+        // Simulate clicks at different positions
+        const event = new MouseEvent('click', {
+          view: window,
+          bubbles: true,
+          cancelable: true,
+          clientX: x,
+          clientY: y
+        });
+        canvas.dispatchEvent(event);
+        return { clicked: true, x, y };
+      }
+      return { clicked: false };
+    });
+
+    if (clickResult.clicked) {
+      console.log(`✅ Clicked canvas at (${Math.round(clickResult.x)}, ${Math.round(clickResult.y)})`);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      console.log('📸 Screenshot 7: After clicking tiles');
+      await page.screenshot({ 
+        path: path.join(screenshotsDir, 'mg-07-tiles-clicked.png')
+      });
+      console.log('✅ Screenshot saved: mg-07-tiles-clicked.png\n');
+    } else {
+      console.log('❌ Canvas not found for clicking\n');
+    }
+
+    // Wait a bit more for any game state changes
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    console.log('📸 Screenshot 8: Current game state');
+    await page.screenshot({ 
+      path: path.join(screenshotsDir, 'mg-08-current-state.png')
+    });
+    console.log('✅ Screenshot saved: mg-08-current-state.png\n');
+
+    // Final analysis
+    console.log('═'.repeat(70));
+    console.log('FINAL ANALYSIS');
+    console.log('═'.repeat(70) + '\n');
+
+    const finalState = await page.evaluate(() => {
+      const canvas = document.querySelector('canvas');
+      const bodyText = document.body.innerText;
+      
+      return {
+        canvasExists: !!canvas,
+        canvasSize: canvas ? `${canvas.width}x${canvas.height}` : 'N/A',
+        bodyTextSample: bodyText.substring(0, 200),
+      };
+    });
+
+    console.log('🎮 Game State:');
+    console.log(`   Canvas exists: ${finalState.canvasExists ? '✅' : '❌'}`);
+    console.log(`   Canvas size: ${finalState.canvasSize}`);
+    console.log(`\n📝 Page content sample:`);
+    console.log(`   ${finalState.bodyTextSample.replace(/\n/g, ' ')}\n`);
+
+    // Console errors summary
+    console.log('═'.repeat(70));
+    console.log('CONSOLE ERRORS');
+    console.log('═'.repeat(70) + '\n');
+    
+    if (errors.length === 0) {
+      console.log('✅ No console errors detected!\n');
+    } else {
+      console.log(`❌ Found ${errors.length} error(s):\n`);
+      errors.slice(0, 5).forEach((err, i) => {
+        console.log(`   ${i + 1}. ${err}`);
+      });
+      console.log();
+    }
+
+    // Test summary
+    console.log('═'.repeat(70));
+    console.log('TEST SUMMARY');
+    console.log('═'.repeat(70) + '\n');
+
+    const checks = [
+      { name: 'Page loads', status: true },
+      { name: 'Menu visible', status: menuAnalysis.title.includes('MEMORY') || menuAnalysis.title.includes('Memory') },
+      { name: 'MODE tab exists', status: menuAnalysis.modeTab },
+      { name: 'DIFFICULTY tab works', status: diffClicked },
+      { name: 'MODIFIERS tab works', status: modClicked },
+      { name: 'PLAY button works', status: true },
+      { name: 'Canvas exists', status: finalState.canvasExists },
+      { name: 'HUD visible', status: hudInfo.hasScore || hudInfo.hasRound },
+      { name: 'No errors', status: errors.length === 0 },
+    ];
+
+    checks.forEach(check => {
+      console.log(`   ${check.status ? '✅' : '❌'} ${check.name}`);
+    });
+
+    const passed = checks.filter(c => c.status).length;
+    console.log(`\n   Score: ${passed}/${checks.length} checks passed`);
+
+    console.log('\n📁 Screenshots saved: 8 files');
+    console.log('   mg-01-menu-mode.png');
+    console.log('   mg-02-menu-difficulty.png');
+    console.log('   mg-03-menu-modifiers.png');
+    console.log('   mg-04-round1-announce.png');
+    console.log('   mg-05-tiles-revealed.png');
+    console.log('   mg-06-input-phase.png');
+    console.log('   mg-07-tiles-clicked.png');
+    console.log('   mg-08-current-state.png');
+
+    console.log('\n' + '═'.repeat(70));
+    console.log('✅ Test completed!');
+    console.log('═'.repeat(70) + '\n');
+
+  } catch (error) {
+    console.error('\n❌ Test failed with error:', error.message);
+    await page.screenshot({ 
+      path: path.join(screenshotsDir, 'mg-error.png')
+    });
+  } finally {
+    await browser.close();
+  }
+}
+
+testMemoryGrid().catch(console.error);

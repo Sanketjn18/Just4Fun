@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just4Fun Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/src/hub/hub.css" />
+  <style>
+    #loading {
+      position: fixed; inset: 0; z-index: 999;
+      background: #0f1923;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    #loading-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+      animation: loadPulse 1.6s ease infinite;
+    }
+    @keyframes loadPulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+    #loading-logo {
+      font-size: 32px; font-weight: 900; letter-spacing: 1px; margin-bottom: 6px;
+    }
+    #loading-logo .j {
+      background: linear-gradient(135deg, #ffd700, #ffaa00);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    #loading-logo .n {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-size: 36px;
+    }
+    #loading-logo .f {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    #loading-sub {
+      font-size: 10px; letter-spacing: 6px; color: rgba(255,255,255,0.2);
+      margin-bottom: 40px; text-transform: uppercase; font-weight: 600;
+    }
+    #loading-bar-wrap {
+      width: 200px; height: 3px; background: rgba(255,255,255,0.06);
+      border-radius: 3px; overflow: hidden;
+    }
+    #loading-bar {
+      height: 100%; width: 0%; border-radius: 3px;
+      background: linear-gradient(90deg, #ffd700, #ff6b6b, #4facfe);
+      background-size: 300% 100%;
+      animation: barShimmer 2s linear infinite;
+      transition: width 0.2s ease;
+    }
+    @keyframes barShimmer { to { background-position: 300% 0; } }
+    #loading-msg {
+      margin-top: 16px; font-size: 11px; color: rgba(255,255,255,0.2);
+      letter-spacing: 2px; text-transform: uppercase; font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <div id="loading-icon">🎮</div>
+    <div id="loading-logo">
+      <span class="j">JUST</span><span class="n">4</span><span class="f">FUN</span>
+    </div>
+    <div id="loading-sub">Arcade</div>
+    <div id="loading-bar-wrap"><div id="loading-bar"></div></div>
+    <div id="loading-msg">Loading...</div>
+  </div>
+
+  <script>
+    const bar = document.getElementById('loading-bar');
+    const msg = document.getElementById('loading-msg');
+    const steps = ['Loading...', 'Setting up engine...', 'Building worlds...', 'Almost there...', "Let's play!"];
+    let p = 0;
+    const tick = setInterval(() => {
+      p = Math.min(p + Math.random() * 16 + 5, 100);
+      bar.style.width = p + '%';
+      msg.textContent = steps[Math.min(Math.floor(p / 22), steps.length - 1)];
+      if (p >= 100) {
+        clearInterval(tick);
+        setTimeout(() => {
+          const el = document.getElementById('loading');
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 800);
+        }, 300);
+      }
+    }, 90);
+  </script>
+
+  <script type="module" src="/src/hub/hub.ts"></script>
+</body>
+</html>

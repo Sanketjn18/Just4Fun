@@ -1,0 +1,22 @@
+{
+  "name": "just4fun-arcade",
+  "version": "1.0.0",
+  "description": "A premium 3D web game arcade",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "playwright": "^1.58.2",
+    "puppeteer": "^24.39.0",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.169.0",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8"
+  }
+}
